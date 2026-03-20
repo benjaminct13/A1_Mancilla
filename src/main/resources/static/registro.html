@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Sistema Mancilla</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        body { 
+            background: linear-gradient(135deg, #1d976c 0%, #93f9b9 100%); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            margin: 0;
+        }
+        .reg-card { 
+            width: 100%; 
+            max-width: 450px; 
+            padding: 2.5rem; 
+            border-radius: 1.5rem; 
+            background: white; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            margin: 15px;
+        }
+        .form-control { border-radius: 10px; padding: 10px; }
+        .btn-success { border-radius: 10px; padding: 12px; font-weight: bold; }
+        .password-hints { font-size: 0.75rem; color: #6c757d; margin-top: 5px; }
+    </style>
+</head>
+
+<body>
+
+<div class="reg-card">
+    <div class="text-center mb-4">
+        <i class="bi bi-person-plus-fill" style="font-size: 3rem; color: #1d976c;"></i>
+        <h3 class="fw-bold">Crear Cuenta</h3>
+        <p class="text-muted">Únete a nuestra plataforma segura</p>
+    </div>
+
+    <div id="alertPlaceholder"></div>
+
+    <div class="mb-3">
+        <label class="form-label small fw-bold">Nombre Completo</label>
+        <input type="text" id="nom" class="form-control" placeholder="Juan Pérez">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label small fw-bold">Correo Electrónico</label>
+        <input type="email" id="corr" class="form-control" placeholder="correo@ejemplo.com">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label small fw-bold">Contraseña</label>
+        <input type="password" id="pass" class="form-control" placeholder="••••••••">
+        <div class="password-hints">
+            Mínimo 8 caracteres, una mayúscula, un número y un carácter especial.
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label small fw-bold">Fecha de Nacimiento</label>
+        <input type="date" id="fec" class="form-control">
+    </div>
+    
+    <button class="btn btn-success w-100 mb-3" onclick="registrar()">
+        <i class="bi bi-check-circle me-2"></i>Finalizar Registro
+    </button>
+    
+    <div class="text-center">
+        <a href="index.html" class="text-decoration-none small text-success fw-bold">
+            <i class="bi bi-arrow-left me-1"></i> Volver al inicio
+        </a>
+    </div>
+</div>
+
+<script>
+const API = "http://localhost:8080/auth";
+
+// 🔐 Validación de contraseña segura
+function esPasswordFuerte(pass) {
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+    return regex.test(pass);
+}
+
+function mostrarAlerta(mensaje, tipo) {
+    document.getElementById('alertPlaceholder').innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show small" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+}
+
+async function registrar() {
+    const nom = document.getElementById('nom').value;
+    const corr = document.getElementById('corr').value;
+    const pass = document.getElementById('pass').value;
+    const fec = document.getElementById('fec').value;
+
+    if (!nom || !corr || !pass || !fec) {
+        mostrarAlerta("Por favor, llena todos los campos.", "warning");
+        return;
+    }
+
+    if (!esPasswordFuerte(pass)) {
+        mostrarAlerta("La contraseña no cumple con los requisitos.", "danger");
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API}/registro`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                nombre: nom,
+                correo: corr,
+                password: pass,
+                fechaNacimiento: fec
+            })
+        });
+
+        const msg = await res.text();
+
+        if (msg.includes("OK")) {
+            alert("¡Registro exitoso!");
+            window.location.href = "index.html";
+        } else {
+            mostrarAlerta(msg, "danger");
+        }
+
+    } catch (error) {
+        mostrarAlerta("Error de conexión con el servidor.", "warning");
+    }
+}
+</script>
+
+</body>
+</html>
